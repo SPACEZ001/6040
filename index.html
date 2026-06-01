@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💑 คำนวณค่าใช้จ่ายคู่รัก 60/40</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-50: #eff6ff;
+    --blue-100: #dbeafe;
+    --blue-200: #bfdbfe;
+    --blue-400: #60a5fa;
+    --blue-500: #3b82f6;
+    --blue-600: #2563eb;
+    --pink-50: #fff0f6;
+    --pink-100: #ffe0ef;
+    --pink-200: #ffb3d4;
+    --pink-400: #f472b6;
+    --pink-500: #ec4899;
+    --pink-600: #db2777;
+    --green-400: #4ade80;
+    --green-500: #22c55e;
+    --green-600: #16a34a;
+    --green-700: #15803d;
+    --red-400: #f87171;
+    --red-500: #ef4444;
+    --red-100: #fee2e2;
+    --yellow-100: #fef9c3;
+    --yellow-500: #eab308;
+    --bg: #fdf4fb;
+    --surface: #ffffff;
+    --text: #1e1b2e;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.06);
+    --shadow-md: 0 8px 40px rgba(0,0,0,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    background-image: radial-gradient(circle at 20% 20%, #fde7f3 0%, transparent 50%),
+                      radial-gradient(circle at 80% 80%, #dbeafe 0%, transparent 50%);
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding: 32px 24px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--blue-400), var(--pink-400));
+  }
+  .header h1 {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--blue-600), var(--pink-600));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.3;
+  }
+  .header p {
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-size: 0.95rem;
+  }
+
+  /* Section title */
+  .section-label {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Two-column wallet inputs */
+  .wallets-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media(max-width: 600px) {
+    .wallets-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.3rem; }
+  }
+
+  .wallet-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid transparent;
+    transition: box-shadow 0.2s;
+  }
+  .wallet-card:hover { box-shadow: var(--shadow-md); }
+  .wallet-card.me { border-top-color: var(--blue-400); background: linear-gradient(160deg, #eff6ff 0%, white 60%); }
+  .wallet-card.partner { border-top-color: var(--pink-400); background: linear-gradient(160deg, #fff0f6 0%, white 60%); }
+
+  .wallet-title {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wallet-card.me .wallet-title { color: var(--blue-600); }
+  .wallet-card.partner .wallet-title { color: var(--pink-600); }
+
+  .field-group { margin-bottom: 14px; }
+  .field-group:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-left: 6px;
+  }
+  .badge-blue { background: var(--blue-100); color: var(--blue-600); }
+  .badge-pink { background: var(--pink-100); color: var(--pink-600); }
+  .badge-green { background: #dcfce7; color: var(--green-700); }
+
+  input[type="number"], select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--blue-400);
+    box-shadow: 0 0 0 3px rgba(96,165,250,0.15);
+  }
+  .wallet-card.partner input:focus, .wallet-card.partner select:focus {
+    border-color: var(--pink-400);
+    box-shadow: 0 0 0 3px rgba(244,114,182,0.15);
+  }
+  input[type="number"]::placeholder { color: #cbd5e1; }
+
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .select-wrap select { padding-right: 32px; cursor: pointer; }
+
+  /* Bill section */
+  .bill-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    border-left: 4px solid var(--green-500);
+  }
+
+  .bill-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media(max-width: 500px) { .bill-grid { grid-template-columns: 1fr; } }
+
+  .bill-grid .full-width { grid-column: 1 / -1; }
+
+  /* CTA Button */
+  .btn-calc {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--green-500), var(--green-600));
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 20px rgba(34,197,94,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-calc:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(34,197,94,0.4);
+  }
+  .btn-calc:active { transform: translateY(0); }
+
+  /* Results */
+  #results { display: none; }
+  #results.show { display: block; animation: fadeUp 0.4s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .divider {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin: 20px 0;
+    position: relative;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: var(--border);
+  }
+  .divider::before { left: 0; }
+  .divider::after { right: 0; }
+
+  .result-wallets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media(max-width: 600px) { .result-wallets { grid-template-columns: 1fr; } }
+
+  .result-card {
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .result-card.me-result { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid var(--blue-200); }
+  .result-card.partner-result { background: linear-gradient(135deg, #fff0f6, #ffe0ef); border: 1.5px solid var(--pink-200); }
+
+  .result-title {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .me-result .result-title { color: var(--blue-600); }
+  .partner-result .result-title { color: var(--pink-600); }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 0.88rem;
+    border-bottom: 1px dashed rgba(0,0,0,0.07);
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .label { color: var(--text-muted); }
+  .result-row .val { font-weight: 600; }
+  .result-row .val.neg { color: var(--red-500); }
+  .result-row .val.pos { color: var(--green-600); }
+  .result-row .val.zero { color: var(--text-muted); }
+
+  .result-final {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  .me-result .result-final { background: rgba(59,130,246,0.1); }
+  .partner-result .result-final { background: rgba(236,72,153,0.1); }
+  .result-final .final-label { color: var(--text-muted); font-size: 0.78rem; margin-bottom: 3px; }
+  .result-final .final-amount { font-family: 'Prompt', sans-serif; font-size: 1.15rem; font-weight: 700; }
+  .me-result .result-final .final-amount { color: var(--blue-600); }
+  .partner-result .result-final .final-amount { color: var(--pink-600); }
+  .result-final .final-amount.neg { color: var(--red-500) !important; }
+
+  /* Transfer highlight box */
+  .transfer-box {
+    background: linear-gradient(135deg, #052e16, #166534);
+    color: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(22,101,52,0.3);
+  }
+  .transfer-box h3 {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.05rem;
+    margin-bottom: 16px;
+    opacity: 0.9;
+  }
+  .transfer-main {
+    background: rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .transfer-main .who { font-size: 0.85rem; opacity: 0.75; margin-bottom: 4px; }
+  .transfer-main .amount {
+    font-family: 'Prompt', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green-400);
+  }
+  .transfer-main .unit { font-size: 0.9rem; opacity: 0.8; margin-left: 4px; }
+  .transfer-note {
+    font-size: 0.82rem;
+    opacity: 0.75;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .no-transfer {
+    text-align: center;
+    padding: 16px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+
+  /* Alert box */
+  .alert-box {
+    background: var(--red-100);
+    border: 1.5px solid var(--red-400);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    color: #991b1b;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .alert-box .alert-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+  /* Debt note */
+  .debt-note {
+    background: var(--yellow-100);
+    border: 1.5px solid var(--yellow-500);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    color: #854d0e;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 10px;
+  }
+
+  /* Utils */
+  .card-section {
+    background: white;
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+
+  .formula-note {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border-left: 3px solid var(--blue-300);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tag {
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+  .tag-blue { background: var(--blue-100); color: var(--blue-600); }
+  .tag-pink { background: var(--pink-100); color: var(--pink-600); }
+  .tag-green { background: #dcfce7; color: var(--green-700); }
+  .tag-gray { background: #f1f5f9; color: #475569; }
+
+  .icon { display: inline; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>💑 เครื่องมือคำนวณตัดยอดโครงการ 60/40<br>และระบบหารค่าของคู่รัก</h1>
+    <p>คำนวณยอดหักเงินโครงการ + เงินสด และสรุปยอดโอนคืนระหว่างกัน</p>
+  </div>
+
+  <!-- Formula note -->
+  <div class="formula-note">
+    📐 <strong>สูตรโครงการ 60/40:</strong> สิทธิ์โครงการรับผิดชอบ 60% ของราคาสินค้า → เงินสดส่วนตัวรับผิดชอบ 40% ที่เหลือ<br>
+    หากโครงการไม่พอ → ส่วนขาดทั้งหมดโยนไปหักที่เงินสดแทน
+  </div>
+
+  <!-- ═══════════════════════════════ WALLET INPUTS ═══════════════════════════════ -->
+  <div class="section-label">💳 กรอกยอดเงินคงเหลือปัจจุบัน</div>
+
+  <div class="wallets-grid">
+    <!-- Me -->
+    <div class="wallet-card me">
+      <div class="wallet-title">🙋 ฉัน <span class="badge badge-blue">My Wallet</span></div>
+      <div class="field-group">
+        <label>💰 ยอดสิทธิ์โครงการคงเหลือ <span class="badge badge-blue">60%</span></label>
+        <input type="number" id="meProject" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="field-group">
+        <label>💵 เงินสด/เงินในบัญชีคงเหลือ <span class="badge badge-blue">40%</span></label>
+        <input type="number" id="meCash" placeholder="0.00" min="0" step="0.01">
+      </div>
+    </div>
+
+    <!-- Partner -->
+    <div class="wallet-card partner">
+      <div class="wallet-title">💕 แฟน <span class="badge badge-pink">Partner Wallet</span></div>
+      <div class="field-group">
+        <label>💰 ยอดสิทธิ์โครงการคงเหลือ <span class="badge badge-pink">60%</span></label>
+        <input type="number" id="partnerProject" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="field-group">
+        <label>💵 เงินสด/เงินในบัญชีคงเหลือ <span class="badge badge-pink">40%</span></label>
+        <input type="number" id="partnerCash" placeholder="0.00" min="0" step="0.01">
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ BILL INPUTS ═══════════════════════════════ -->
+  <div class="bill-card">
+    <div class="section-label">🧾 กรอกข้อมูลบิลการซื้อของวันนี้</div>
+    <div class="bill-grid">
+      <div class="full-width field-group">
+        <label>🛒 ราคาสินค้ารวมทั้งสิ้น (บาท)</label>
+        <input type="number" id="billTotal" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="field-group">
+        <label>⚖️ วิธีการแบ่งรับผิดชอบ</label>
+        <div class="select-wrap">
+          <select id="splitMethod">
+            <option value="half">หารครึ่ง 50/50</option>
+            <option value="me100">ฉันรับผิดชอบ 100%</option>
+            <option value="partner100">แฟนรับผิดชอบ 100%</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>💳 ใครจ่ายหน้าร้านก่อน</label>
+        <div class="select-wrap">
+          <select id="paidBy">
+            <option value="me">ฉันจ่ายหน้าร้านหมดก่อน</option>
+            <option value="partner">แฟนจ่ายหน้าร้านหมดก่อน</option>
+            <option value="separate">ต่างคนต่างสแกนจ่ายส่วนของตัวเอง</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <button class="btn-calc" onclick="calculate()">
+    🧮 คำนวณยอดหักเงินและบิลโอนทันที
+  </button>
+
+  <!-- ═══════════════════════════════ RESULTS ═══════════════════════════════ -->
+  <div id="results">
+    <div class="section-label">📊 สรุปผลลัพธ์หลังหักค่าใช้จ่าย</div>
+
+    <!-- Alerts -->
+    <div id="alertsArea"></div>
+
+    <!-- Wallet results -->
+    <div class="result-wallets">
+      <!-- Me result -->
+      <div class="result-card me-result">
+        <div class="result-title">🙋 ฉัน — กระเป๋าสตางค์</div>
+        <div class="result-row">
+          <span class="label">รับผิดชอบ</span>
+          <span class="val" id="rMeOwes">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">หักจากโครงการ (60%)</span>
+          <span class="val" id="rMeProjectUsed">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">หักจากเงินสด (40%)</span>
+          <span class="val" id="rMeCashUsed">—</span>
+        </div>
+        <div style="border-top: 1.5px solid rgba(59,130,246,0.2); margin: 10px 0;"></div>
+        <div class="result-row">
+          <span class="label">โครงการคงเหลือ</span>
+          <span class="val" id="rMeProjectLeft">—</span>
+        </div>
+        <div class="result-final">
+          <div class="final-label">💵 เงินสดคงเหลือ</div>
+          <div class="final-amount" id="rMeCashLeft">—</div>
+        </div>
+      </div>
+
+      <!-- Partner result -->
+      <div class="result-card partner-result">
+        <div class="result-title">💕 แฟน — กระเป๋าสตางค์</div>
+        <div class="result-row">
+          <span class="label">รับผิดชอบ</span>
+          <span class="val" id="rPartnerOwes">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">หักจากโครงการ (60%)</span>
+          <span class="val" id="rPartnerProjectUsed">—</span>
+        </div>
+        <div class="result-row">
+          <span class="label">หักจากเงินสด (40%)</span>
+          <span class="val" id="rPartnerCashUsed">—</span>
+        </div>
+        <div style="border-top: 1.5px solid rgba(236,72,153,0.2); margin: 10px 0;"></div>
+        <div class="result-row">
+          <span class="label">โครงการคงเหลือ</span>
+          <span class="val" id="rPartnerProjectLeft">—</span>
+        </div>
+        <div class="result-final">
+          <div class="final-label">💵 เงินสดคงเหลือ</div>
+          <div class="final-amount" id="rPartnerCashLeft">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transfer highlight -->
+    <div class="transfer-box">
+      <h3>💸 สรุปยอดเงินที่ต้องโอนคืนกัน</h3>
+      <div id="transferContent"></div>
+    </div>
+
+    <!-- Debt notes -->
+    <div id="debtArea"></div>
+
+  </div><!-- /results -->
+
+</div><!-- /container -->
+
+<script>
+function fmt(n) {
+  return n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function valColor(n) {
+  if (n < 0) return 'neg';
+  if (n > 0) return 'pos';
+  return 'zero';
+}
+
+function calculate() {
+  // Read inputs
+  const meProject   = parseFloat(document.getElementById('meProject').value)   || 0;
+  const meCash      = parseFloat(document.getElementById('meCash').value)       || 0;
+  const pProject    = parseFloat(document.getElementById('partnerProject').value) || 0;
+  const pCash       = parseFloat(document.getElementById('partnerCash').value)  || 0;
+  const billTotal   = parseFloat(document.getElementById('billTotal').value)    || 0;
+  const splitMethod = document.getElementById('splitMethod').value;
+  const paidBy      = document.getElementById('paidBy').value;
+
+  if (billTotal <= 0) {
+    alert('กรุณากรอกราคาสินค้ารวมให้ถูกต้อง');
+    return;
+  }
+
+  // 1. Split responsibility
+  let meOwes, partnerOwes;
+  if (splitMethod === 'half') {
+    meOwes = billTotal / 2;
+    partnerOwes = billTotal / 2;
+  } else if (splitMethod === 'me100') {
+    meOwes = billTotal;
+    partnerOwes = 0;
+  } else {
+    meOwes = 0;
+    partnerOwes = billTotal;
+  }
+
+  // 2. 60/40 deduction per person
+  function deduct(owes, projBalance, cashBalance) {
+    // Ideal: 60% from project, 40% from cash
+    let projIdeal = owes * 0.6;
+    let cashIdeal = owes * 0.4;
+
+    let projUsed, cashUsed;
+
+    if (projBalance >= projIdeal) {
+      projUsed = projIdeal;
+      cashUsed = cashIdeal;
+    } else {
+      // Project insufficient — use all remaining project, overflow goes to cash
+      projUsed = projBalance;
+      let overflow = projIdeal - projUsed;
+      cashUsed = cashIdeal + overflow; // cash absorbs the shortfall
+    }
+
+    return {
+      projUsed: round2(projUsed),
+      cashUsed: round2(cashUsed),
+      projLeft: round2(projBalance - projUsed),
+      cashLeft: round2(cashBalance - cashUsed),
+    };
+  }
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  const me = deduct(meOwes, meProject, meCash);
+  const pa = deduct(partnerOwes, pProject, pCash);
+
+  // 3. Build alerts
+  const alertsArea = document.getElementById('alertsArea');
+  alertsArea.innerHTML = '';
+
+  if (me.cashLeft < 0) {
+    alertsArea.innerHTML += `
+      <div class="alert-box">
+        <span class="alert-icon">🚨</span>
+        <div><strong>⚠️ งบเงินสดของฉันไม่พอ!</strong><br>
+        ขาดอีก <strong>${fmt(Math.abs(me.cashLeft))} บาท</strong> — เงินสดในบัญชีไม่เพียงพอชำระค่าใช้จ่ายส่วนนี้</div>
+      </div>`;
+  }
+  if (pa.cashLeft < 0) {
+    alertsArea.innerHTML += `
+      <div class="alert-box">
+        <span class="alert-icon">🚨</span>
+        <div><strong>⚠️ งบเงินสดของแฟนไม่พอ!</strong><br>
+        ขาดอีก <strong>${fmt(Math.abs(pa.cashLeft))} บาท</strong> — เงินสดในบัญชีไม่เพียงพอชำระค่าใช้จ่ายส่วนนี้</div>
+      </div>`;
+  }
+
+  // 4. Fill result cards
+  document.getElementById('rMeOwes').textContent = fmt(meOwes) + ' บาท';
+  document.getElementById('rMeProjectUsed').textContent = '−' + fmt(me.projUsed) + ' บาท';
+  document.getElementById('rMeCashUsed').textContent = '−' + fmt(me.cashUsed) + ' บาท';
+  document.getElementById('rMeProjectLeft').textContent = fmt(me.projLeft) + ' บาท';
+
+  const meCashLeftEl = document.getElementById('rMeCashLeft');
+  meCashLeftEl.textContent = fmt(me.cashLeft) + ' บาท';
+  meCashLeftEl.className = 'final-amount ' + (me.cashLeft < 0 ? 'neg' : '');
+
+  document.getElementById('rPartnerOwes').textContent = fmt(partnerOwes) + ' บาท';
+  document.getElementById('rPartnerProjectUsed').textContent = '−' + fmt(pa.projUsed) + ' บาท';
+  document.getElementById('rPartnerCashUsed').textContent = '−' + fmt(pa.cashUsed) + ' บาท';
+  document.getElementById('rPartnerProjectLeft').textContent = fmt(pa.projLeft) + ' บาท';
+
+  const pCashLeftEl = document.getElementById('rPartnerCashLeft');
+  pCashLeftEl.textContent = fmt(pa.cashLeft) + ' บาท';
+  pCashLeftEl.className = 'final-amount ' + (pa.cashLeft < 0 ? 'neg' : '');
+
+  // 5. Transfer logic
+  const transferContent = document.getElementById('transferContent');
+  const debtArea = document.getElementById('debtArea');
+  debtArea.innerHTML = '';
+
+  if (paidBy === 'separate') {
+    transferContent.innerHTML = `
+      <div class="no-transfer">
+        ✅ ต่างคนต่างจ่ายส่วนของตัวเองแล้ว — <strong>ไม่มียอดโอนระหว่างกัน</strong>
+      </div>`;
+  } else {
+    // Who paid and who needs to transfer
+    let payer, receiver, payerLabel, receiverLabel;
+    let payerCashUsed, receiverCashUsed;
+
+    if (paidBy === 'me') {
+      payer = 'me'; payerLabel = 'ฉัน';
+      receiver = 'partner'; receiverLabel = 'แฟน';
+      payerCashUsed = me.cashUsed;
+      receiverCashUsed = pa.cashUsed;
+    } else {
+      payer = 'partner'; payerLabel = 'แฟน';
+      receiver = 'me'; receiverLabel = 'ฉัน';
+      payerCashUsed = pa.cashUsed;
+      receiverCashUsed = me.cashUsed;
+    }
+
+    // The person who didn't pay must transfer their cash portion back
+    // (their project is deducted automatically via app, only cash needs transfer)
+    let transferAmt = receiverCashUsed;
+    let isDeficit = (paidBy === 'me' && pa.cashLeft < 0) || (paidBy === 'partner' && me.cashLeft < 0);
+    let deficitAmt = isDeficit ? Math.abs(paidBy === 'me' ? pa.cashLeft : me.cashLeft) : 0;
+
+    // If receiver's cash went negative, actual transfer is what they had (their full cash balance)
+    let actualTransfer = transferAmt;
+    if (isDeficit) {
+      actualTransfer = receiverCashUsed + pa.cashLeft < 0 
+        ? (paidBy === 'me' ? pCash : meCash) 
+        : receiverCashUsed;
+      // Simpler: receiver pays as much cash as they have
+      if (paidBy === 'me') {
+        actualTransfer = Math.max(0, pa.cashLeft < 0 ? pCash : pa.cashUsed);
+        actualTransfer = pa.cashUsed + (pa.cashLeft < 0 ? pa.cashLeft : 0); // net payable
+        if (actualTransfer < 0) actualTransfer = 0;
+      } else {
+        actualTransfer = me.cashUsed + (me.cashLeft < 0 ? me.cashLeft : 0);
+        if (actualTransfer < 0) actualTransfer = 0;
+      }
+    }
+
+    const receiverName = paidBy === 'me' ? 'แฟน' : 'ฉัน';
+    const payerName    = paidBy === 'me' ? 'ฉัน' : 'แฟน';
+
+    if (transferAmt <= 0 && !isDeficit) {
+      transferContent.innerHTML = `<div class="no-transfer">✅ ไม่มียอดเงินสดที่ต้องโอนคืน (ฝ่ายที่ไม่ได้จ่ายหน้าร้านรับผิดชอบ 0 บาท)</div>`;
+    } else {
+      const displayAmt = isDeficit ? Math.max(0, receiverCashUsed - deficitAmt) : transferAmt;
+      transferContent.innerHTML = `
+        <div class="transfer-main">
+          <div class="who">💸 ${receiverName} โอนเงินสดคืน ${payerName}</div>
+          <div class="amount">${fmt(isDeficit ? Math.max(0, actualTransfer) : transferAmt)}<span class="unit">บาท</span></div>
+        </div>
+        <div class="transfer-note">
+          📌 ยอดนี้คือส่วนเงินสดที่${receiverName}ต้องรับผิดชอบ (${fmt(receiverCashUsed)} บาท)${isDeficit ? ' แต่เงินสดไม่พอ จึงจ่ายได้เพียงเท่าที่มี' : ''}<br>
+          ส่วนสิทธิ์โครงการของ${receiverName} (${fmt(paidBy === 'me' ? pa.projUsed : me.projUsed)} บาท) หักผ่านแอปโครงการโดยตรง ไม่ต้องโอน
+        </div>`;
+
+      if (isDeficit) {
+        const debtRemain = deficitAmt;
+        debtArea.innerHTML = `
+          <div class="debt-note">
+            <span style="font-size:1.1rem">📋</span>
+            <div><strong>บันทึกหนี้สะสม:</strong> ${receiverName}ค้างหนี้เงินสดเพิ่มเติม <strong>${fmt(debtRemain)} บาท</strong> เนื่องจากงบเงินสดหมด — ควรบันทึกไว้เพื่อชำระคืนในครั้งถัดไป</div>
+          </div>`;
+      }
+    }
+  }
+
+  // Show results
+  const resultsEl = document.getElementById('results');
+  resultsEl.className = 'show';
+  setTimeout(() => resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+}
+</script>
+</body>
+</html>
