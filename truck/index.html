@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>นับรถดิน</title>
+<meta name="description" content="นับรถดัมป์ขนดินหน้างานรถแม็คโคร ใช้ได้แม้ไม่มีเน็ต">
+<meta name="theme-color" content="#FFC20E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="นับรถดิน">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Plex;font-weight:500;src:url(fonts/plex-thai-500.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC;font-display:swap}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/plex-thai-700.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC;font-display:swap}
+@font-face{font-family:Plex;font-weight:500;src:url(fonts/plex-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212;font-display:swap}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/plex-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212;font-display:swap}
+@font-face{font-family:Num;font-weight:700;src:url(fonts/num-700.woff2) format("woff2");font-display:swap}
+:root{--paint:#FFC20E;--paint-deep:#E5A800;--ink:#17150F;--soft:#5B5648;--panel:#fff;--ground:#F1EFE8;--line:#CFCABB;--ok:#0B6B3A;--bad:#B3261E;
+--font:Plex,"Noto Sans Thai Looped","Thonburi","Noto Sans Thai",sans-serif;--num:Num,Plex,"Arial Narrow",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{height:100vh;height:100dvh;font:500 17px/1.55 var(--font);color:var(--ink);background:var(--paint);overflow:hidden;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid #0B57D0;outline-offset:2px}
+#app{height:100%;max-width:480px;margin:auto;display:flex;flex-direction:column;background:var(--ground)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 16px 28px;gap:14px}
+h1{font-size:25px;font-weight:700;line-height:1.35}
+h2{font-size:19px;font-weight:700;line-height:1.4}
+
+/* ---------- นับรถ ---------- */
+#v-count{background:var(--paint);padding:calc(10px + env(safe-area-inset-top)) 12px 12px;gap:10px}
+.top{display:flex;align-items:center;gap:10px}
+.site{flex:1;min-width:0;text-align:left;min-height:52px;padding:0 4px}
+.site b{display:block;font-size:19px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;line-height:1.4}
+.endbtn{min-height:52px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;white-space:nowrap}
+.strip{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:12px;padding:4px 4px 4px 14px;font-size:16px;line-height:1.4}
+.strip button{min-height:44px;padding:0 12px;font-weight:700;color:var(--paint);white-space:nowrap}
+.strip span{flex:1}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.type{min-height:62px;padding:6px 4px;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 2px var(--ink);text-align:center;line-height:1.3;min-width:0}
+.type b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.type span{font-size:15px}
+.type[aria-pressed=true]{background:var(--ink);color:#fff}
+.type[aria-pressed=true] b{color:var(--paint)}
+.board{flex:1;min-height:0;background:var(--panel);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px;overflow:hidden;text-align:center}
+.big{display:flex;align-items:baseline;gap:10px}
+#n{font:700 clamp(96px,23dvh,210px)/.86 var(--num);font-variant-numeric:tabular-nums}
+#n.long{font-size:clamp(84px,19dvh,170px)}
+.big span{font-size:24px;font-weight:700}
+#cube{font-size:21px;font-weight:700;margin-top:6px}
+#tally{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:8px 0 4px;max-height:66px;overflow:hidden}
+#tally svg{height:28px;width:30px;stroke:var(--ink);stroke-width:3;stroke-linecap:round;fill:none}
+#tally.small{gap:4px 8px}#tally.small svg{height:18px;width:20px}
+#last{font-size:16px;color:var(--soft)}
+.pad{display:grid;grid-template-columns:1fr 2.5fr;gap:10px;height:clamp(128px,27dvh,240px)}
+.pad button{border-radius:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.pad svg{stroke:currentColor;stroke-width:7;stroke-linecap:round;fill:none}
+#minus{background:#fff;box-shadow:inset 0 0 0 3px var(--ink);font-size:18px}
+#minus svg{width:44px;height:44px}
+#plus{background:var(--ink);color:var(--paint);font-size:22px}
+#plus svg{width:clamp(56px,11dvh,96px);height:clamp(56px,11dvh,96px)}
+#plus small{color:#fff;font-size:17px;font-weight:500}
+.pad button:active{transform:scale(.97)}
+#plus:active{background:#3a3524}#minus:active{background:#FFE9A8}
+@media (prefers-reduced-motion:no-preference){
+ .pop{animation:pop .22s ease-out}
+ @keyframes pop{0%{transform:scale(1.14)}100%{transform:none}}
+ .draw{stroke-dasharray:40;animation:draw .25s ease-out}
+ @keyframes draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+}
+@media (max-height:620px){.type{min-height:50px}#tally,#last{display:none}.board{padding:4px 12px}#n,#n.long{font-size:min(17dvh,76px)}#cube{font-size:18px;margin-top:0}.pad{height:128px}}
+
+/* ---------- เมนูล่าง ---------- */
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:62px;font-size:16px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.3}
+nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav button[aria-current=page]{color:var(--ink);background:var(--paint)}
+
+/* ---------- ฟอร์ม ---------- */
+.card{background:var(--panel);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+label.f{display:block;font-size:17px;font-weight:700}
+label.f small,.hint{display:block;font-size:15px;font-weight:500;color:var(--soft);line-height:1.5}
+input:not([type=file]),textarea{width:100%;min-height:54px;margin-top:4px;padding:10px 14px;border:2px solid #8C8674;border-radius:12px;background:#fff;font-size:19px;font-weight:500}
+textarea{min-height:88px;resize:vertical;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>*{min-width:0}
+.result{border-radius:12px;background:var(--ground);padding:12px 14px;font-weight:700;font-size:18px}
+.result.bad{background:#FBE4E2;color:var(--bad)}
+.trow{display:grid;grid-template-columns:1fr 96px 34px;gap:10px;align-items:center}
+.trow input{margin:0}
+.checks{display:flex;flex-direction:column}
+.check{display:flex;align-items:center;gap:14px;min-height:56px;text-align:left;border-top:1px solid var(--line);font-size:18px;width:100%;padding:6px 0;line-height:1.4}
+.check:first-child{border-top:0}
+.check i{flex:none;width:34px;height:34px;border-radius:9px;border:2.5px solid #8C8674;display:grid;place-items:center}
+.check svg{width:22px;height:22px;stroke:#fff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.check[aria-checked=true] i{background:var(--ok);border-color:var(--ok)}
+.check[aria-checked=true] svg{opacity:1}
+.btn{min-height:56px;padding:10px 16px;border-radius:14px;font-size:18px;font-weight:700;width:100%;line-height:1.35}
+.btn.main{background:var(--ink);color:#fff}
+.btn.line{box-shadow:inset 0 0 0 2px var(--ink);background:#fff}
+.btn.warn{color:var(--bad);background:#fff;box-shadow:inset 0 0 0 2px var(--bad)}
+.btn.warn.sure{background:var(--bad);color:#fff}
+.btn.plain{min-height:50px}
+
+/* ---------- ประวัติ ---------- */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);color:#fff;border-radius:16px;padding:14px 8px;text-align:center}
+.sum b{display:block;font:700 38px/1.05 var(--num);color:var(--paint)}
+.sum span{font-size:15px}
+.job{padding:0;gap:0;overflow:hidden}
+.jobhead{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;width:100%;min-height:76px}
+.jobhead div{flex:1;min-width:0}
+.jobhead b{display:block;font-size:18px;line-height:1.4}
+.jobhead span{display:block;font-size:16px;color:var(--soft);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jobhead strong{font:700 40px/1 var(--num);text-align:right}
+.jobhead strong small{font:700 16px var(--font);margin-left:4px}
+.jobbody{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:17px}
+dt{color:var(--soft)}dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:4px 14px;font-size:16px;padding:0;list-style:none}
+.times li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.empty{text-align:center;padding:30px 18px;font-size:18px}
+
+/* ---------- หน้าต่าง / แจ้งเตือน ---------- */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:92dvh;border-radius:22px 22px 0 0;background:#fff;color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:rgba(23,21,15,.62)}
+.dlg{padding:22px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.dlg ol{padding-left:26px;display:flex;flex-direction:column;gap:8px;font-size:18px}
+#toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);background:var(--ok);color:#fff;font-weight:700;border-radius:14px;padding:12px 18px;text-align:center;z-index:9;opacity:0;pointer-events:none;transition:opacity .15s}
+#toast.on{opacity:1}#toast.bad{background:var(--bad)}
+</style>
+</head>
+<body>
+<div id="app">
+<main>
+  <section class="view" id="v-count" aria-label="นับรถ">
+    <div class="top">
+      <button class="site" id="siteBtn"><b id="siteName"></b><span id="today"></span></button>
+      <button class="endbtn" id="endBtn">จบงาน / รีเซ็ต</button>
+    </div>
+    <div class="strip" id="oldStrip" hidden><span id="oldText"></span><button id="oldBtn">จบงานเก่า</button></div>
+    <div class="strip" id="insStrip" hidden><span>ติดตั้งไว้ใช้ตอนไม่มีเน็ต</span><button id="insBtn">วิธีติดตั้ง</button><button id="insX" aria-label="ปิดแถบนี้">ปิด</button></div>
+    <div class="types" id="types" role="group" aria-label="เลือกขนาดรถ"></div>
+    <div class="board">
+      <div class="big" aria-live="polite"><b id="n">0</b><span>คัน</span></div>
+      <div id="cube"></div>
+      <div id="tally" aria-hidden="true"></div>
+      <div id="last"></div>
+    </div>
+    <div class="pad">
+      <button id="minus"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 24h32"/></svg>ลบ 1 คัน</button>
+      <button id="plus"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v36M6 24h36"/></svg>เพิ่ม 1 คัน<small id="plusType"></small></button>
+    </div>
+  </section>
+
+  <section class="view scroll" id="v-machine" hidden>
+    <h1>ข้อมูลรถแม็คโคร</h1>
+    <div class="card">
+      <h2>งานวันนี้</h2>
+      <label class="f">หน้างาน / ชื่องาน<input data-k="job.site" placeholder="เช่น บ่อดินบ้านท่าสี" autocomplete="off" maxlength="60"></label>
+      <div class="two">
+        <label class="f">ชม. ตอนเริ่ม<input data-k="job.m1" data-num inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
+        <label class="f">ชม. ตอนเลิก<input data-k="job.m2" data-num inputmode="decimal" placeholder="0.0" autocomplete="off"></label>
+      </div>
+      <div class="hint">ดูตัวเลขจากหน้าปัดชั่วโมงเครื่องในรถ</div>
+      <div class="result" id="hours"></div>
+      <label class="f">เติมน้ำมันกี่ลิตร<input data-k="job.fuel" data-num inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      <label class="f">จดเพิ่มเติม<textarea data-k="job.note" maxlength="500"></textarea></label>
+    </div>
+    <div class="card">
+      <h2>เช็กรถก่อนเริ่มงาน</h2>
+      <div class="checks" id="checks"></div>
+    </div>
+    <div class="card">
+      <h2>ตัวรถ</h2>
+      <label class="f">รุ่น / ชื่อเรียกรถ<input data-k="machine.name" placeholder="เช่น PC200 คันเหลือง" autocomplete="off" maxlength="60"></label>
+      <label class="f">คนขับ<input data-k="machine.driver" autocomplete="off" maxlength="60"></label>
+      <label class="f">ถ่ายน้ำมันเครื่องครั้งต่อไป ที่ ชม.<input data-k="machine.svc" data-num inputmode="decimal" placeholder="เช่น 5250" autocomplete="off"></label>
+      <div class="result" id="svc" hidden></div>
+    </div>
+    <div class="card">
+      <h2>รถดัมป์ 1 คันได้กี่คิว</h2>
+      <div class="hint">แก้ให้ตรงกับรถที่หน้างานใช้จริง ถ้าไม่คิดเป็นคิว ให้ใส่ 0</div>
+      <div id="trows" style="display:grid;gap:10px"></div>
+    </div>
+    <div class="card" id="awakeCard">
+      <div class="checks"><button class="check" role="checkbox" id="awake"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg></i><span>เปิดจอค้างไว้ ไม่ให้ดับเอง<small class="hint">กินแบตมากขึ้น</small></span></button></div>
+    </div>
+    <button class="btn line" id="insBtn2">วิธีติดตั้งลงหน้าจอมือถือ</button>
+    <div class="hint" id="offState" style="text-align:center"></div>
+  </section>
+
+  <section class="view scroll" id="v-history" hidden>
+    <h1>ประวัติงาน</h1>
+    <div id="hist" style="display:grid;gap:14px"></div>
+    <div class="card">
+      <h2>เก็บข้อมูลไว้ออนไลน์</h2>
+      <div class="hint">ข้อมูลอยู่ในมือถือเครื่องนี้ มีเน็ตเมื่อไรค่อยกดส่งไปเก็บใน LINE, Google Drive หรืออีเมล</div>
+      <button class="btn main" id="csvBtn">ส่งไฟล์ตาราง (เปิดใน Excel)</button>
+      <button class="btn line" id="bakBtn">สำรองข้อมูลทั้งหมด</button>
+      <button class="btn line" id="resBtn">กู้ข้อมูลจากไฟล์สำรอง</button>
+      <input type="file" id="resFile" hidden>
+    </div>
+  </section>
+</main>
+<nav aria-label="เมนู">
+  <button data-v="count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>นับรถ</button>
+  <button data-v="machine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h11a2 2 0 010 4H3a2 2 0 010-4zM4 17v-6h6v6M10 12l5-8 5 5v4M20 13l-4 1 2 3 3-1z"/></svg>แม็คโคร</button>
+  <button data-v="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg>ประวัติ</button>
+</nav>
+</div>
+
+<dialog id="endDlg" aria-labelledby="endH"><div class="dlg">
+  <h1 id="endH">จบงานนี้ใช่ไหม</h1>
+  <dl id="endSum"></dl>
+  <label class="f">ชั่วโมงเครื่องตอนเลิก <small>ไม่ใส่ก็ได้</small><input id="endM2" inputmode="decimal" autocomplete="off"></label>
+  <div class="result bad" id="endErr" hidden></div>
+  <button class="btn main" id="endSave">บันทึก แล้วเริ่มนับใหม่</button>
+  <button class="btn warn" id="endWipe">ล้างเป็น 0 โดยไม่บันทึก</button>
+  <button class="btn plain" data-close>กลับไปนับต่อ</button>
+</div></dialog>
+
+<dialog id="insDlg" aria-labelledby="insH"><div class="dlg">
+  <h1 id="insH">ติดตั้งลงหน้าจอมือถือ</h1>
+  <div id="insBody"></div>
+  <button class="btn main" id="insGo" hidden>ติดตั้งเลย</button>
+  <button class="btn plain" data-close>ปิด</button>
+</div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const KEY="nubrotdin.v1", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const CHECKS=["น้ำมันเครื่อง","น้ำหล่อเย็น","น้ำมันไฮดรอลิก","อัดจาระบีจุดหมุน","รอยรั่วและสายไฮดรอลิก","แทร็ก / ตีนตะขาบ","บุ้งกี๋และฟันบุ้งกี๋","ไฟ แตร กระจก"];
+const newJob=p=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),start:null,site:p?p.site:"",trucks:[],m1:p&&p.m2?p.m2:"",m2:"",fuel:"",note:"",checks:[]});
+const fresh=()=>({v:1,sel:"b",awake:false,insHide:false,machine:{name:"",driver:"",svc:""},
+  types:[{id:"a",name:"6 ล้อ",q:"5"},{id:"b",name:"10 ล้อ",q:"10"},{id:"c",name:"พ่วง",q:"20"}],job:newJob(),jobs:[]});
+let db=load(), view="count", open=null, justAdded=false;
+
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.v===1&&d.job&&Array.isArray(d.jobs)) return Object.assign(fresh(),d)}catch(e){}
+  return fresh();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));return true}
+  catch(e){toast("บันทึกลงเครื่องไม่ได้ พื้นที่อาจเต็ม",true,6000);return false}
+}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const x=parseFloat(String(v??"").replace(/,/g,""));return isFinite(x)?x:null};
+const fmt=x=>x.toLocaleString("en-US",{maximumFractionDigits:1});
+const time=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const day=(t,long)=>new Date(t).toLocaleDateString("th-TH",{weekday:long?"long":undefined,day:"numeric",month:"short",year:"numeric"});
+const typeOf=(id,ts=db.types)=>ts.find(x=>x.id===id)||ts[0];
+const cubes=j=>j.trucks.reduce((s,k)=>s+(num(typeOf(k.ty,j.types||db.types).q)||0),0);
+const hoursOf=j=>{const a=num(j.m1),b=num(j.m2);return a===null||b===null?null:Math.round((b-a)*10)/10};
+const byType=j=>(j.types||db.types).map(t=>[t.name,j.trucks.filter(k=>k.ty===t.id).length]).filter(x=>x[1]);
+let tt;
+function toast(m,bad,ms=2200){const e=$("#toast");e.textContent=m;e.className="on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className=bad?"bad":"",ms)}
+
+/* ---------- หน้านับรถ ---------- */
+function tally(n){
+  let h="";
+  for(let i=0;i<n;i+=5){
+    const k=Math.min(5,n-i), lastG=i+5>=n; let p="";
+    for(let j=0;j<k;j++){const d=j<4?`M${5+j*7} 4v24`:"M1 24L31 8";p+=`<path ${lastG&&j===k-1&&justAdded?'class="draw"':""} d="${d}"/>`}
+    h+=`<svg viewBox="0 0 32 32">${p}</svg>`;
+  }
+  return h;
+}
+function drawCount(){
+  const j=db.job,n=j.trucks.length,T=j.trucks,last=T[n-1];
+  $("#siteName").textContent=j.site||"แตะเพื่อใส่ชื่อหน้างาน";
+  $("#today").textContent=day(Date.now(),true);
+  $("#types").innerHTML=db.types.map(t=>`<button class="type" data-t="${t.id}" aria-pressed="${t.id===db.sel}"><b>${esc(t.name)}</b><span>${T.filter(k=>k.ty===t.id).length} คัน</span></button>`).join("");
+  const N=$("#n");N.textContent=n;N.className=n>99?"long":"";
+  if(justAdded){void N.offsetWidth;N.classList.add("pop")}
+  const q=cubes(j);$("#cube").textContent=q?`รวม ${fmt(q)} คิว`:"";
+  $("#tally").className=n>70?"small":"";$("#tally").innerHTML=tally(Math.min(n,300));
+  let s="กดปุ่มบวกเมื่อรถออก 1 คัน";
+  if(last){s=`คันล่าสุด ${time(last.t)} น.`;if(n>1){const g=Math.round((last.t-T[n-2].t)/6e4);if(g>0&&g<600)s+=` ห่างจากคันก่อน ${g} นาที`}}
+  $("#last").textContent=s;
+  $("#plusType").textContent="รถ "+typeOf(db.sel).name;
+  const old=j.start&&new Date(j.start).toDateString()!==new Date().toDateString();
+  $("#oldStrip").hidden=!old;if(old)$("#oldText").textContent=`ยอดนี้เริ่มนับตั้งแต่ ${day(j.start)}`;
+  $("#insStrip").hidden=old||db.insHide||installed();
+  justAdded=false;
+}
+$("#types").onclick=e=>{const b=e.target.closest("[data-t]");if(b){db.sel=b.dataset.t;save();drawCount()}};
+$("#plus").onclick=()=>{
+  const t=Date.now();db.job.start??=t;db.job.trucks.push({t,ty:db.sel});
+  if(!save()){db.job.trucks.pop();return}
+  justAdded=true;navigator.vibrate&&navigator.vibrate(40);drawCount();
+};
+$("#minus").onclick=()=>{
+  const T=db.job.trucks,nm=typeOf(db.sel).name;let i=T.length-1;while(i>=0&&T[i].ty!==db.sel)i--;
+  if(i<0)return toast(`ยังไม่มีรถ ${nm} ให้ลบ`,true);
+  T.splice(i,1);if(!T.length)db.job.start=null;save();navigator.vibrate&&navigator.vibrate([25,50,25]);drawCount();toast(`ลบรถ ${nm} ออก 1 คัน`);
+};
+$("#siteBtn").onclick=()=>{go("machine");$('[data-k="job.site"]').focus()};
+
+/* ---------- จบงาน / รีเซ็ต ---------- */
+function rows(j){
+  const r=[["รถดิน",j.trucks.length+" คัน"]];
+  const b=byType(j);if(b.length)r.push(["แยกขนาด",b.map(x=>`${x[0]} ${x[1]} คัน`).join(", ")]);
+  const q=cubes(j);if(q)r.push(["รวมดิน",fmt(q)+" คิว"]);
+  if(j.trucks.length)r.push(["เวลา",`${time(j.trucks[0].t)} ถึง ${time(j.trucks[j.trucks.length-1].t)} น.`]);
+  const h=hoursOf(j);if(h!==null&&h>=0)r.push(["ชั่วโมงเครื่อง",`${fmt(h)} ชม. (${j.m1} ถึง ${j.m2})`]);
+  if(num(j.fuel))r.push(["น้ำมัน",fmt(num(j.fuel))+" ลิตร"]);
+  return r;
+}
+const dl=r=>r.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join("");
+function askEnd(){
+  const j=db.job;
+  if(!j.trucks.length&&!j.m2&&!j.fuel&&!j.note)return toast("ยังไม่มียอดให้จบงาน",true);
+  $("#endSum").innerHTML=dl(rows(j));$("#endM2").value=j.m2;$("#endErr").hidden=true;disarm($("#endWipe"));
+  $("#endDlg").showModal();$("#endSave").focus({preventScroll:true});
+}
+$("#endBtn").onclick=$("#oldBtn").onclick=askEnd;
+$("#endM2").oninput=e=>{db.job.m2=clean(e.target);save();$("#endErr").hidden=true;$("#endSum").innerHTML=dl(rows(db.job))};
+$("#endSave").onclick=()=>{
+  const j=db.job,h=hoursOf(j);
+  if(h!==null&&h<0){const e=$("#endErr");e.hidden=false;e.textContent=`ชั่วโมงตอนเลิกต้องไม่น้อยกว่าตอนเริ่ม (${j.m1})`;return}
+  const before=JSON.stringify(db);
+  const done=Object.assign({},j,{start:j.start||Date.now(),end:Date.now(),types:structuredClone(db.types),machine:db.machine.name,driver:db.machine.driver});
+  db.jobs.unshift(done);db.job=newJob(j);
+  if(!save()){db=JSON.parse(before);return}
+  open=done.id;$("#endDlg").close();go("history");toast("บันทึกแล้ว ยอดนับกลับเป็น 0");
+};
+function arm(b,label,fn){
+  if(b.classList.contains("sure")){disarm(b);fn();return}
+  b.dataset.old=b.textContent;b.textContent=label;b.classList.add("sure");b._t=setTimeout(()=>disarm(b),4000);
+}
+function disarm(b){clearTimeout(b._t);if(b.classList.contains("sure")){b.classList.remove("sure");b.textContent=b.dataset.old}}
+$("#endWipe").onclick=e=>arm(e.currentTarget,"แตะอีกครั้งเพื่อล้างทิ้ง",()=>{
+  const j=db.job;db.job=newJob();db.job.site=j.site;db.job.m1=j.m1;save();$("#endDlg").close();drawCount();toast("ล้างเป็น 0 แล้ว")});
+$$("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+
+/* ---------- หน้าแม็คโคร ---------- */
+function clean(i){const v=i.value.replace(/[^\d.]/g,"").replace(/(\..*)\./g,"$1");if(v!==i.value)i.value=v;return v}
+const TICK='<i><svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg></i>';
+function drawMachine(){
+  $$("[data-k]").forEach(i=>{const [a,b]=i.dataset.k.split(".");i.value=db[a][b]||""});
+  $("#checks").innerHTML=CHECKS.map((c,i)=>`<button class="check" role="checkbox" data-c="${i}" aria-checked="${db.job.checks.includes(i)}">${TICK}<span>${c}</span></button>`).join("");
+  $("#trows").innerHTML=db.types.map((t,i)=>`<div class="trow"><input data-tn="${i}" value="${esc(t.name)}" aria-label="ชื่อรถแบบที่ ${i+1}" maxlength="14"><input data-tq="${i}" value="${esc(t.q)}" inputmode="decimal" aria-label="คิวต่อคัน"><span>คิว</span></div>`).join("");
+  $("#awake").setAttribute("aria-checked",db.awake);$("#awakeCard").hidden=!("wakeLock" in navigator);
+  drawCalc();
+}
+function drawCalc(){
+  const h=hoursOf(db.job),e=$("#hours");e.className="result"+(h!==null&&h<0?" bad":"");
+  e.textContent=h===null?"ใส่ชั่วโมงเริ่มและเลิก แล้วจะคิดให้เอง":h<0?"ชั่วโมงตอนเลิกน้อยกว่าตอนเริ่ม ลองดูเลขอีกครั้ง":`วันนี้ทำงาน ${fmt(h)} ชั่วโมง`;
+  const s=num(db.machine.svc),now=num(db.job.m2)??num(db.job.m1),v=$("#svc");v.hidden=s===null||now===null;
+  if(!v.hidden){const d=s-now;v.className="result"+(d<=20?" bad":"");v.textContent=d<=0?"ครบกำหนดถ่ายน้ำมันเครื่องแล้ว":`อีก ${fmt(d)} ชั่วโมง ถึงกำหนดถ่ายน้ำมันเครื่อง`}
+}
+$("#v-machine").addEventListener("input",e=>{
+  const i=e.target,d=i.dataset;
+  if(d.k){const [a,b]=d.k.split(".");db[a][b]="num" in d?clean(i):i.value}
+  else if(d.tn)db.types[d.tn].name=i.value.trim()||"รถ "+(+d.tn+1);
+  else if(d.tq)db.types[d.tq].q=clean(i);
+  save();drawCalc();
+});
+$("#checks").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=+b.dataset.c,L=db.job.checks,i=L.indexOf(c);i<0?L.push(c):L.splice(i,1);b.setAttribute("aria-checked",i<0);save()};
+let lock=null;
+async function wake(){try{if(db.awake&&"wakeLock" in navigator&&document.visibilityState==="visible"){lock=await navigator.wakeLock.request("screen")}else if(lock){await lock.release();lock=null}}catch(e){}}
+$("#awake").onclick=e=>{db.awake=!db.awake;e.currentTarget.setAttribute("aria-checked",db.awake);save();wake()};
+
+/* ---------- ประวัติ ---------- */
+function drawHistory(){
+  const now=new Date(),m=db.jobs.filter(j=>{const d=new Date(j.start);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+  const S=f=>fmt(m.reduce((s,j)=>s+Math.max(0,f(j)||0),0));
+  let h=`<h2>เดือน${now.toLocaleDateString("th-TH",{month:"long"})}</h2><div class="sum"><div><b>${S(j=>j.trucks.length)}</b><span>คัน</span></div><div><b>${S(cubes)}</b><span>คิว</span></div><div><b>${S(hoursOf)}</b><span>ชม. เครื่อง</span></div></div>`;
+  if(!db.jobs.length)h+=`<div class="card empty">ยังไม่มีงานที่บันทึก<br>นับรถเสร็จแล้วกด “จบงาน / รีเซ็ต” งานจะมาอยู่ที่นี่</div>`;
+  h+=db.jobs.map(j=>{
+    const o=j.id===open;
+    return `<article class="card job"><button class="jobhead" data-o="${j.id}" aria-expanded="${o}"><div><b>${day(j.start)}</b><span>${esc(j.site||"ไม่ได้ใส่ชื่องาน")}</span></div><strong>${j.trucks.length}<small>คัน</small></strong></button>`+
+    (o?`<div class="jobbody"><dl>${dl(rows(j).slice(1).concat(j.machine?[["รถแม็คโคร",j.machine]]:[],j.driver?[["คนขับ",j.driver]]:[],j.note?[["จดไว้",j.note]]:[]))}</dl>${j.trucks.length?`<ol class="times">${j.trucks.map((k,i)=>`<li><span>${i+1}. ${esc(typeOf(k.ty,j.types).name)}</span><span>${time(k.t)}</span></li>`).join("")}</ol>`:""}<button class="btn main" data-share="${j.id}">ส่งสรุปงานนี้</button><button class="btn warn" data-del="${j.id}">ลบงานนี้</button></div>`:"")+`</article>`}).join("");
+  $("#hist").innerHTML=h;
+}
+function summary(j){
+  return ["สรุปงานรถแม็คโคร","วันที่: "+day(j.start),j.site&&"หน้างาน: "+j.site,...rows(j).map(r=>r.join(": ")),j.machine&&"รถแม็คโคร: "+j.machine,j.driver&&"คนขับ: "+j.driver,j.note&&"หมายเหตุ: "+j.note].filter(Boolean).join("\n");
+}
+$("#hist").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.o){open=open===d.o?null:d.o;drawHistory()}
+  if(d.share)shareText(summary(db.jobs.find(j=>j.id===d.share)));
+  if(d.del)arm(b,"แตะอีกครั้งเพื่อลบ",()=>{db.jobs=db.jobs.filter(j=>j.id!==d.del);save();drawHistory();toast("ลบงานแล้ว")});
+};
+async function shareText(text){
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(text);toast("คัดลอกสรุปแล้ว เอาไปวางใน LINE ได้เลย",false,3500)}catch(e){toast("เครื่องนี้ส่งไม่ได้ ลองเปิดด้วย Chrome หรือ Safari",true,4000)}
+}
+async function sendFile(name,text,type){
+  const f=new File([text],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3e4);
+  toast("ดาวน์โหลดไฟล์ไว้ในเครื่องแล้ว",false,3500);
+}
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const cell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v)&&num(v)===null)v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+$("#csvBtn").onclick=()=>{
+  if(!db.jobs.length)return toast("ยังไม่มีงานที่บันทึก",true);
+  const R=[["วันที่","หน้างาน","จำนวนคัน","แยกขนาด","รวมคิว","คันแรก","คันสุดท้าย","ชม.เริ่ม","ชม.เลิก","ชม.ทำงาน","น้ำมัน(ลิตร)","รถแม็คโคร","คนขับ","หมายเหตุ"]];
+  db.jobs.forEach(j=>{const T=j.trucks,h=hoursOf(j);R.push([day(j.start),j.site,T.length,byType(j).map(x=>x.join(" = ")).join(", "),Math.round(cubes(j)*10)/10,T[0]?time(T[0].t):"",T.length?time(T[T.length-1].t):"",j.m1,j.m2,h!==null&&h>=0?h:"",j.fuel,j.machine,j.driver,j.note])});
+  sendFile(`nubrotdin-${stamp()}.csv`,"\ufeff"+R.map(r=>r.map(cell).join(",")).join("\r\n"),"text/csv");
+};
+$("#bakBtn").onclick=()=>sendFile(`nubrotdin-backup-${stamp()}.txt`,JSON.stringify(db),"text/plain");
+$("#resBtn").onclick=()=>$("#resFile").click();
+$("#resFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.v!==1||!Array.isArray(d.jobs)||!d.jobs.every(j=>typeof j.id==="string"&&/^[a-z0-9]+$/.test(j.id)&&Array.isArray(j.trucks)&&Array.isArray(j.types)&&j.types.length))throw 0;
+    const have=new Set(db.jobs.map(j=>j.id)),add=d.jobs.filter(j=>!have.has(j.id));
+    db.jobs=db.jobs.concat(add).sort((a,b)=>b.start-a.start);
+    if(d.machine&&!db.machine.name)db.machine=Object.assign(db.machine,d.machine);
+    save();drawHistory();toast(add.length?`กู้กลับมา ${add.length} งาน`:"งานในไฟล์นี้มีอยู่ครบแล้ว",false,3500);
+  }catch(x){toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนับรถดิน",true,4000)}
+};
+
+/* ---------- ติดตั้ง / ออฟไลน์ ---------- */
+const ua=navigator.userAgent,inLine=/\bLine\//i.test(ua),inApp=inLine||/FBAN|FBAV|Instagram|TikTok|musical_ly/i.test(ua),ios=/iPhone|iPad|iPod/.test(ua);
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let prompt_=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt_=e});
+addEventListener("appinstalled",()=>{db.insHide=true;save();drawCount()});
+function showInstall(){
+  let h;
+  if(inApp)h=`<ol><li>กดเมนู <b>จุดสามจุด</b> หรือปุ่มแชร์ของแอปนี้</li><li>เลือก <b>เปิดในเบราว์เซอร์</b> (Safari หรือ Chrome)</li><li>แล้วกด “วิธีติดตั้ง” อีกครั้ง</li></ol>`;
+  else if(ios)h=`<ol><li>เปิดหน้านี้ใน <b>Safari</b></li><li>กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น)</li><li>เลื่อนลง เลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>เปิดจากไอคอนใหม่ 1 ครั้งตอนยังมีเน็ต</li></ol>`;
+  else if(prompt_)h=`<p>กดปุ่มข้างล่าง แล้วเปิดจากไอคอนใหม่ 1 ครั้งตอนยังมีเน็ต</p>`;
+  else h=`<ol><li>เปิดหน้านี้ใน <b>Chrome</b></li><li>กดเมนู <b>จุดสามจุด</b> มุมขวาบน</li><li>เลือก <b>เพิ่มลงในหน้าจอหลัก</b> หรือ <b>ติดตั้งแอป</b></li><li>เปิดจากไอคอนใหม่ 1 ครั้งตอนยังมีเน็ต</li></ol>`;
+  $("#insBody").innerHTML=h+`<p class="hint" style="margin-top:12px">หลังจากนั้นใช้ได้เลยแม้ไม่มีเน็ต</p>`;$("#insGo").hidden=!prompt_||inApp;$("#insDlg").showModal();
+}
+$("#insBtn").onclick=$("#insBtn2").onclick=showInstall;
+$("#insX").onclick=()=>{db.insHide=true;save();drawCount()};
+$("#insGo").onclick=async()=>{const p=prompt_;prompt_=null;$("#insDlg").close();if(p){p.prompt();await p.userChoice}};
+const offline=ok=>$("#offState").textContent=ok?"เครื่องนี้พร้อมใช้ตอนไม่มีเน็ตแล้ว":"ยังโหลดไม่ครบสำหรับใช้ตอนไม่มีเน็ต เปิดค้างไว้สักครู่ตอนมีเน็ต";
+offline(false);
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(()=>offline(true))}
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
+
+/* ---------- เปลี่ยนหน้า ---------- */
+function draw(){({count:drawCount,machine:drawMachine,history:drawHistory})[view]()}
+function go(v){
+  view=v;["count","machine","history"].forEach(x=>$("#v-"+x).hidden=x!==v);
+  $$("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  draw();if(v!=="count")$("#v-"+v).scrollTop=0;
+}
+$$("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(view==="count")drawCount();wake()}});
+addEventListener("storage",e=>{if(e.key===KEY){db=load();draw()}});
+go("count");wake();
+</script>
+</body>
+</html>
