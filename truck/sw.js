@@ -1,5 +1,5 @@
 // เก็บแอปไว้ในเครื่อง ให้เปิดได้ตอนไม่มีเน็ต
-const PRE = "nubrotdin-", CACHE = PRE + "v3";
+const PRE = "nubrotdin-", CACHE = PRE + "v4";
 const FILES = ["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
   "fonts/plex-thai-500.woff2", "fonts/plex-thai-700.woff2", "fonts/plex-latin-500.woff2", "fonts/plex-latin-700.woff2", "fonts/num-700.woff2", "voice.mp3"];
 self.addEventListener("install", e => e.waitUntil(
