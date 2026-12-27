@@ -1,7 +1,7 @@
 // เก็บแอปไว้ในเครื่อง ให้เปิดได้ตอนไม่มีเน็ต
-const PRE = "nubrotdin-", CACHE = PRE + "v2";
+const PRE = "nubrotdin-", CACHE = PRE + "v3";
 const FILES = ["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
-  "fonts/plex-thai-500.woff2", "fonts/plex-thai-700.woff2", "fonts/plex-latin-500.woff2", "fonts/plex-latin-700.woff2", "fonts/num-700.woff2"];
+  "fonts/plex-thai-500.woff2", "fonts/plex-thai-700.woff2", "fonts/plex-latin-500.woff2", "fonts/plex-latin-700.woff2", "fonts/num-700.woff2", "voice.mp3"];
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 // ลบเฉพาะแคชเก่าของแอปนี้ (เว็บอื่นในโดเมนเดียวกันใช้พื้นที่แคชร่วมกัน)
