@@ -191,8 +191,9 @@ dialog::backdrop{background:rgba(23,21,15,.62)}
       <div class="hint">แก้ให้ตรงกับรถที่หน้างานใช้จริง ถ้าไม่คิดเป็นคิว ให้ใส่ 0</div>
       <div id="trows" style="display:grid;gap:10px"></div>
     </div>
-    <div class="card" id="awakeCard">
-      <div class="checks"><button class="check" role="checkbox" id="awake"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg></i><span>เปิดจอค้างไว้ ไม่ให้ดับเอง<small class="hint">กินแบตมากขึ้น</small></span></button></div>
+    <div class="card">
+      <h2>เสียงและหน้าจอ</h2>
+      <div class="checks"><button class="check" role="checkbox" id="sound"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg></i><span>มีเสียงตอนกดบวกและลบ</span></button><button class="check" role="checkbox" id="awake"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg></i><span>เปิดจอค้างไว้ ไม่ให้ดับเอง<small class="hint">กินแบตมากขึ้น</small></span></button></div>
     </div>
     <button class="btn line" id="insBtn2">วิธีติดตั้งลงหน้าจอมือถือ</button>
     <div class="hint" id="offState" style="text-align:center"></div>
@@ -241,7 +242,7 @@ dialog::backdrop{background:rgba(23,21,15,.62)}
 const KEY="nubrotdin.v1", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const CHECKS=["น้ำมันเครื่อง","น้ำหล่อเย็น","น้ำมันไฮดรอลิก","อัดจาระบีจุดหมุน","รอยรั่วและสายไฮดรอลิก","แทร็ก / ตีนตะขาบ","บุ้งกี๋และฟันบุ้งกี๋","ไฟ แตร กระจก"];
 const newJob=p=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),start:null,site:p?p.site:"",trucks:[],m1:p&&p.m2?p.m2:"",m2:"",fuel:"",note:"",checks:[]});
-const fresh=()=>({v:1,sel:"b",awake:false,insHide:false,machine:{name:"",driver:"",svc:""},
+const fresh=()=>({v:1,sel:"b",sound:true,awake:false,insHide:false,machine:{name:"",driver:"",svc:""},
   types:[{id:"a",name:"6 ล้อ",q:"5"},{id:"b",name:"10 ล้อ",q:"10"},{id:"c",name:"พ่วง",q:"20"}],job:newJob(),jobs:[]});
 let db=load(), view="count", open=null, justAdded=false;
 
@@ -264,6 +265,26 @@ const hoursOf=j=>{const a=num(j.m1),b=num(j.m2);return a===null||b===null?null:M
 const byType=j=>(j.types||db.types).map(t=>[t.name,j.trucks.filter(k=>k.ty===t.id).length]).filter(x=>x[1]);
 let tt;
 function toast(m,bad,ms=2200){const e=$("#toast");e.textContent=m;e.className="on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>e.className=bad?"bad":"",ms)}
+
+/* ---------- เสียง (สร้างในเครื่อง ไม่ต้องใช้เน็ต) ---------- */
+let ac=null;
+// บวก = แต๊ก ตามด้วยเสียงสูงขึ้นสองจังหวะ, ลบ = เสียงต่ำลงสองจังหวะ
+function ring(c,kind){
+  const t=c.currentTime+.005,out=c.createDynamicsCompressor();out.connect(c.destination);
+  const note=(f,at,len,vol,type)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(vol,t+at+.004);g.gain.exponentialRampToValueAtTime(.001,t+at+len);
+    o.connect(g).connect(out);o.start(t+at);o.stop(t+at+len+.02)};
+  if(kind==="plus"){note(2600,0,.03,.9,"square");note(1320,.035,.12,.7,"triangle");note(1976,.12,.26,.9,"triangle")}
+  else{note(620,0,.13,.8,"square");note(390,.14,.26,.8,"square")}
+}
+function sound(kind){
+  if(!db.sound)return;
+  try{
+    ac??=new (window.AudioContext||window.webkitAudioContext)();const c=ac;
+    if(c.state==="running")ring(c,kind);else c.resume().then(()=>ring(c,kind)).catch(()=>{ac=null});
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&ac){ac.close().catch(()=>{});ac=null}});
 
 /* ---------- หน้านับรถ ---------- */
 function tally(n){
@@ -297,12 +318,12 @@ $("#types").onclick=e=>{const b=e.target.closest("[data-t]");if(b){db.sel=b.data
 $("#plus").onclick=()=>{
   const t=Date.now();db.job.start??=t;db.job.trucks.push({t,ty:db.sel});
   if(!save()){db.job.trucks.pop();return}
-  justAdded=true;navigator.vibrate&&navigator.vibrate(40);drawCount();
+  justAdded=true;sound("plus");navigator.vibrate&&navigator.vibrate(40);drawCount();
 };
 $("#minus").onclick=()=>{
   const T=db.job.trucks,nm=typeOf(db.sel).name;let i=T.length-1;while(i>=0&&T[i].ty!==db.sel)i--;
   if(i<0)return toast(`ยังไม่มีรถ ${nm} ให้ลบ`,true);
-  T.splice(i,1);if(!T.length)db.job.start=null;save();navigator.vibrate&&navigator.vibrate([25,50,25]);drawCount();toast(`ลบรถ ${nm} ออก 1 คัน`);
+  T.splice(i,1);if(!T.length)db.job.start=null;save();sound("minus");navigator.vibrate&&navigator.vibrate([25,50,25]);drawCount();toast(`ลบรถ ${nm} ออก 1 คัน`);
 };
 $("#siteBtn").onclick=()=>{go("machine");$('[data-k="job.site"]').focus()};
 
@@ -350,7 +371,7 @@ function drawMachine(){
   $$("[data-k]").forEach(i=>{const [a,b]=i.dataset.k.split(".");i.value=db[a][b]||""});
   $("#checks").innerHTML=CHECKS.map((c,i)=>`<button class="check" role="checkbox" data-c="${i}" aria-checked="${db.job.checks.includes(i)}">${TICK}<span>${c}</span></button>`).join("");
   $("#trows").innerHTML=db.types.map((t,i)=>`<div class="trow"><input data-tn="${i}" value="${esc(t.name)}" aria-label="ชื่อรถแบบที่ ${i+1}" maxlength="14"><input data-tq="${i}" value="${esc(t.q)}" inputmode="decimal" aria-label="คิวต่อคัน"><span>คิว</span></div>`).join("");
-  $("#awake").setAttribute("aria-checked",db.awake);$("#awakeCard").hidden=!("wakeLock" in navigator);
+  $("#awake").setAttribute("aria-checked",db.awake);$("#sound").setAttribute("aria-checked",db.sound);$("#awake").hidden=!("wakeLock" in navigator);
   drawCalc();
 }
 function drawCalc(){
@@ -367,6 +388,7 @@ $("#v-machine").addEventListener("input",e=>{
   save();drawCalc();
 });
 $("#checks").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=+b.dataset.c,L=db.job.checks,i=L.indexOf(c);i<0?L.push(c):L.splice(i,1);b.setAttribute("aria-checked",i<0);save()};
+$("#sound").onclick=e=>{db.sound=!db.sound;e.currentTarget.setAttribute("aria-checked",db.sound);save();sound("plus")};
 let lock=null;
 async function wake(){try{if(db.awake&&"wakeLock" in navigator&&document.visibilityState==="visible"){lock=await navigator.wakeLock.request("screen")}else if(lock){await lock.release();lock=null}}catch(e){}}
 $("#awake").onclick=e=>{db.awake=!db.awake;e.currentTarget.setAttribute("aria-checked",db.awake);save();wake()};
@@ -443,7 +465,7 @@ $("#insX").onclick=()=>{db.insHide=true;save();drawCount()};
 $("#insGo").onclick=async()=>{const p=prompt_;prompt_=null;$("#insDlg").close();if(p){p.prompt();await p.userChoice}};
 const offline=ok=>$("#offState").textContent=ok?"เครื่องนี้พร้อมใช้ตอนไม่มีเน็ตแล้ว":"ยังโหลดไม่ครบสำหรับใช้ตอนไม่มีเน็ต เปิดค้างไว้สักครู่ตอนมีเน็ต";
 offline(false);
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(()=>offline(true))}
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&view==="count"&&!document.querySelector("dialog[open]"))location.reload()});navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(()=>offline(true))}
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
 
 /* ---------- เปลี่ยนหน้า ---------- */
